@@ -17,7 +17,10 @@ jobs:
         run: pip install pyinstaller
       - name: Build Clean Slate.exe
         working-directory: CleanSlate-Windows
-        run: pyinstaller --noconfirm --onefile --windowed --name "Clean Slate" -m cleanslate_win.gui
+        shell: pwsh
+        run: |
+          Set-Content -Path run.py -Value "from cleanslate_win.gui import CleanSlateWindowsGUI`nif __name__ == '__main__':`n    CleanSlateWindowsGUI().mainloop()"
+          pyinstaller --noconfirm --onefile --windowed --name "Clean Slate" run.py
       - name: Upload Windows .exe
         uses: actions/upload-artifact@v4
         with:
@@ -35,9 +38,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Build Clean Slate APK
+      - name: Configure AndroidX & Build APK
         working-directory: CleanSlate-Android
-        run: gradle assembleDebug --no-daemon
+        run: |
+          echo "android.useAndroidX=true" > gradle.properties
+          gradle assembleDebug --no-daemon
       - name: Upload Android .apk
         uses: actions/upload-artifact@v4
         with:
